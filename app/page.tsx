@@ -239,39 +239,54 @@ const stations = [
   { label: "虎ノ門ヒルズ", position: "office", kind: "office", x: 68.5, y: 87.5 },
 ] as const;
 
-const mapRoutes: Record<
-  MapRouteKey,
-  { rail: string[]; walk: string[]; stations: string[] }
-> = {
-  "map-a": {
-    rail: [
-      "M 75.5 27.5 C 70 36 64 45 55.5 51.5 C 43 43 27 27 9.5 13.5",
-    ],
-    walk: [
-      "M 68.5 87.5 C 68.5 69 70 47 75.5 27.5",
-    ],
-    stations: ["office", "ginza", "shinjuku", "kichi"],
-  },
-  "map-b": {
-    rail: [
-      "M 79.5 65.5 C 72 61 63 55 55.5 51.5 C 45 43 34 32 20.5 25.5",
-    ],
-    walk: [
-      "M 68.5 87.5 C 72 79 76 70 79.5 65.5",
-      "M 20.5 25.5 C 16 21 13 17 9.5 13.5",
-    ],
-    stations: ["office", "shimbashi", "shinjuku", "nishi", "kichi"],
-  },
-  "map-c": {
-    rail: [
-      "M 68.5 87.5 C 55 87.5 44 86.5 34.5 85.5",
-      "M 39.5 69.5 C 43 61 45 52 42 44 C 37 34 24 22 9.5 13.5",
-    ],
-    walk: [
-      "M 34.5 85.5 C 35 80 37 74 39.5 69.5",
-    ],
-    stations: ["office", "nakame", "shibuya", "kichi"],
-  },
+const mapRouteStations: Record<MapRouteKey, string[]> = {
+  "map-a": ["office", "ginza", "shinjuku", "kichi"],
+  "map-b": ["office", "shimbashi", "shinjuku", "nishi", "kichi"],
+  "map-c": ["office", "nakame", "shibuya", "kichi"],
+};
+
+const routeSegmentPaths: Record<string, string[]> = {
+  a: [
+    "M 68.5 87.5 C 68.5 69 70 47 75.5 27.5",
+    "M 75.5 27.5 C 70 36 64 45 55.5 51.5",
+    "M 55.5 51.5 C 43 43 27 27 9.5 13.5",
+  ],
+  b: [
+    "M 68.5 87.5 C 72 79 76 70 79.5 65.5",
+    "M 79.5 65.5 C 72 61 63 55 55.5 51.5",
+    "M 55.5 51.5 C 45 43 34 32 20.5 25.5",
+    "M 20.5 25.5 C 16 21 13 17 9.5 13.5",
+  ],
+  c: [
+    "M 68.5 87.5 C 55 87.5 44 86.5 34.5 85.5",
+    "M 34.5 85.5 C 35 80 37 74 39.5 69.5",
+    "M 39.5 69.5 C 43 61 45 52 42 44 C 37 34 24 22 9.5 13.5",
+  ],
+  d: [
+    "M 9.5 13.5 C 13 17 16 21 20.5 25.5",
+    "M 20.5 25.5 C 34 32 45 43 55.5 51.5",
+    "M 55.5 51.5 C 63 55 72 61 79.5 65.5",
+    "M 79.5 65.5 C 76 70 72 79 68.5 87.5",
+  ],
+  e: [
+    "M 9.5 13.5 C 27 27 43 43 55.5 51.5",
+    "M 55.5 51.5 C 64 45 70 36 75.5 27.5",
+    "M 75.5 27.5 C 70 47 68.5 69 68.5 87.5",
+  ],
+  f: [
+    "M 9.5 13.5 C 24 22 37 34 42 44 C 45 52 43 61 39.5 69.5",
+    "M 39.5 69.5 C 37 74 35 80 34.5 85.5",
+    "M 34.5 85.5 C 44 86.5 55 87.5 68.5 87.5",
+  ],
+};
+
+const segmentDirectionPoints: Record<string, { x: number; y: number; angle: number }[]> = {
+  a: [{ x: 70, y: 62, angle: -83 }, { x: 66, y: 44, angle: 132 }, { x: 35, y: 31, angle: -140 }],
+  b: [{ x: 75, y: 76, angle: -63 }, { x: 68, y: 58, angle: -150 }, { x: 38, y: 38, angle: -143 }, { x: 14, y: 19, angle: -132 }],
+  c: [{ x: 51, y: 86, angle: -177 }, { x: 36, y: 78, angle: -73 }, { x: 28, y: 36, angle: -118 }],
+  d: [{ x: 14, y: 19, angle: 48 }, { x: 38, y: 38, angle: 37 }, { x: 68, y: 58, angle: 30 }, { x: 75, y: 76, angle: 117 }],
+  e: [{ x: 35, y: 31, angle: 40 }, { x: 66, y: 44, angle: -48 }, { x: 70, y: 62, angle: 97 }],
+  f: [{ x: 28, y: 36, angle: 62 }, { x: 36, y: 78, angle: 107 }, { x: 51, y: 86, angle: 3 }],
 };
 
 const segmentCalloutPositions: Record<string, { x: number; y: number }[]> = {
@@ -320,7 +335,7 @@ export default function Home() {
 
   const selected =
     routesByMode[mode].find((route) => route.id === selectedId) ?? routes[0];
-  const selectedMapRoute = mapRoutes[selected.mapClass];
+  const selectedMapStations = mapRouteStations[selected.mapClass];
 
   const switchMode = (nextMode: TravelMode) => {
     setMode(nextMode);
@@ -510,26 +525,54 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="map-legend"><span><i />鉄道</span><span><i className="walk" />歩く区間</span></div>
+          <div className="map-legend">
+            {selected.segments.filter((segment) => segment.kind !== "walk").map((segment, index) => (
+              <span key={`legend-${selected.id}-${segment.label}`}>
+                <i className={`rail-tone-${index + 1}`} />{segment.label.replace(/\s+\d+分$/, "")}
+              </span>
+            ))}
+            {selected.segments.some((segment) => segment.kind === "walk") && <span><i className="walk" />徒歩</span>}
+            <span className="direction-key"><b>→</b>進行方向</span>
+          </div>
 
           <div className={`network ${selected.mapClass}`} aria-label={`${selected.name}の地図と経路要点`}>
             <span className="ghost g1" aria-hidden="true" /><span className="ghost g2" aria-hidden="true" /><span className="ghost g3" aria-hidden="true" />
             <span className="ghost g4" aria-hidden="true" /><span className="ghost g5" aria-hidden="true" /><span className="ghost g6" aria-hidden="true" />
             <svg className="route-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              {[...selectedMapRoute.rail, ...selectedMapRoute.walk].map((path, index) => (
-                <path className="route-path-halo" d={path} key={`halo-${selected.mapClass}-${index}`} />
+              {routeSegmentPaths[selected.id].map((path, index) => (
+                <path className="route-path-halo" d={path} key={`halo-${selected.id}-${index}`} />
               ))}
-              {selectedMapRoute.rail.map((path, index) => (
-                <path className="route-path-rail" d={path} key={`rail-${selected.mapClass}-${index}`} />
-              ))}
-              {selectedMapRoute.walk.map((path, index) => (
-                <path className="route-path-walk" d={path} pathLength="100" key={`walk-${selected.mapClass}-${index}`} />
-              ))}
+              {routeSegmentPaths[selected.id].map((path, index) => {
+                const segment = selected.segments[index];
+                const isWalk = segment.kind === "walk";
+                const railOrder = selected.segments.slice(0, index + 1).filter((item) => item.kind !== "walk").length;
+                return (
+                  <path
+                    className={isWalk ? "route-path-walk" : `route-path-rail rail-tone-${railOrder}`}
+                    d={path}
+                    pathLength={isWalk ? 100 : undefined}
+                    key={`segment-${selected.id}-${index}`}
+                  />
+                );
+              })}
             </svg>
+            {selected.segments.map((segment, index) => {
+              const isWalk = segment.kind === "walk";
+              const railOrder = selected.segments.slice(0, index + 1).filter((item) => item.kind !== "walk").length;
+              const point = segmentDirectionPoints[selected.id][index];
+              return (
+                <span
+                  className={`direction-arrow ${isWalk ? "walk-tone" : `rail-tone-${railOrder}`}`}
+                  style={{ left: `${point.x}%`, top: `${point.y}%`, transform: `translate(-50%, -50%) rotate(${point.angle}deg)` }}
+                  key={`direction-${selected.id}-${index}`}
+                  aria-hidden="true"
+                >→</span>
+              );
+            })}
             {stations.map((station) => (
               <span
                 key={station.label}
-                className={`station station-${station.position} ${station.kind} ${selectedMapRoute.stations.includes(station.position) ? "route-station" : ""}`}
+                className={`station station-${station.position} ${station.kind} ${selectedMapStations.includes(station.position) ? "route-station" : ""}`}
                 data-label={station.label}
                 style={{ left: `${station.x}%`, top: `${station.y}%` }}
                 aria-hidden="true"
@@ -540,20 +583,21 @@ export default function Home() {
                 const from = selected.stops[index];
                 const to = selected.stops[index + 1];
                 const isWalk = segment.kind === "walk";
+                const railOrder = selected.segments.slice(0, index + 1).filter((item) => item.kind !== "walk").length;
                 const point = segmentCalloutPositions[selected.id][index];
                 return (
                   <article
-                    className={`map-callout ${isWalk ? "walk-callout" : "rail-callout"}`}
+                    className={`map-callout ${isWalk ? "walk-callout" : `rail-callout rail-tone-${railOrder}`}`}
                     style={{ left: `${point.x}%`, top: `${point.y}%` }}
                     key={`map-callout-${selected.id}-${index}`}
                   >
-                    <span>{isWalk ? "徒歩区間" : "この電車に乗る"}</span>
+                    <span>{isWalk ? "徒歩区間" : railOrder === 1 ? "1本目の電車" : "乗換後の電車"}</span>
                     <strong>
                       {isWalk
                         ? segment.label
                         : `${timeWithOffset(segment.boardTime ?? from.time, offset)} 乗車`}
                     </strong>
-                    <small>{from.place} → {to.place}</small>
+                    <small>{segment.label} · {from.place} → {to.place}</small>
                     {isWalk && segment.maps && (
                       <a
                         href={googleMapsWalkingUrl(segment.maps.origin, segment.maps.destination)}
