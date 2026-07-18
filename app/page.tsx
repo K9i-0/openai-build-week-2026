@@ -274,6 +274,15 @@ const mapRoutes: Record<
   },
 };
 
+const segmentCalloutPositions: Record<string, { x: number; y: number }[]> = {
+  a: [{ x: 78, y: 67 }, { x: 74, y: 39 }, { x: 34, y: 39 }],
+  b: [{ x: 82, y: 79 }, { x: 72, y: 58 }, { x: 40, y: 42 }, { x: 18, y: 20 }],
+  c: [{ x: 55, y: 82 }, { x: 30, y: 76 }, { x: 25, y: 43 }],
+  d: [{ x: 18, y: 20 }, { x: 40, y: 42 }, { x: 72, y: 58 }, { x: 82, y: 79 }],
+  e: [{ x: 34, y: 39 }, { x: 70, y: 39 }, { x: 78, y: 67 }],
+  f: [{ x: 25, y: 43 }, { x: 30, y: 76 }, { x: 55, y: 82 }],
+};
+
 function timeWithOffset(time: string, offset: number) {
   const [hours, minutes] = time.split(":").map(Number);
   const total = (hours * 60 + minutes + offset + 1440) % 1440;
@@ -299,7 +308,6 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState("a");
   const [avoidRecent, setAvoidRecent] = useState(true);
   const [view, setView] = useState<"rail" | "city">("rail");
-  const [compactPanel, setCompactPanel] = useState<"steps" | "map">("steps");
   const [rotation, setRotation] = useState(0);
   const [confirmedId, setConfirmedId] = useState<string | null>(null);
 
@@ -320,7 +328,6 @@ export default function Home() {
     setSelectedId(routesByMode[nextMode][0].id);
     setRotation(0);
     setConfirmedId(null);
-    setCompactPanel("steps");
   };
 
   const changeWalkTarget = (target: number) => {
@@ -330,7 +337,6 @@ export default function Home() {
     )[0];
     setSelectedId(closest.id);
     setConfirmedId(null);
-    setCompactPanel("steps");
   };
 
   const shuffle = () => {
@@ -341,7 +347,6 @@ export default function Home() {
     setRotation(nextRotation);
     setSelectedId(nextRoutes[nextRotation].id);
     setConfirmedId(null);
-    setCompactPanel("steps");
   };
 
   const offset = departure === (mode === "home" ? "18:10" : "08:40")
@@ -388,17 +393,6 @@ export default function Home() {
 
       <section className="workspace">
         <aside className="control-panel" aria-label="経路条件と候補">
-          <div className="intro-row">
-            <div>
-              <p className="eyebrow">{mode === "home" ? "今夜のよりみち" : "今朝のよりみち"}</p>
-              <h1>いつもより、少しだけ<br />遠回りして{mode === "home" ? "帰る" : "向かう"}。</h1>
-            </div>
-            <button type="button" className="shuffle-button" onClick={shuffle} aria-label="経路候補を入れ替える">
-              <span aria-hidden="true">↻</span> 別の3案
-            </button>
-          </div>
-          <p className="lead">最短ではなく、歩く余白と乗る路線を変えたルートです。</p>
-
           <section className="journey" aria-label="デモ用の固定地点">
             <div className="preset-label"><span>出発地・目的地</span><b>体験用プリセット</b></div>
             <div className="compact-journey-summary">
@@ -455,7 +449,12 @@ export default function Home() {
 
           <div className="section-head">
             <div><strong>今日の3ルート</strong><small>すべて乗換 1回</small></div>
-            <span>徒歩量に近い順</span>
+            <div className="section-actions">
+              <span>徒歩量に近い順</span>
+              <button type="button" className="shuffle-button route-shuffle" onClick={shuffle} aria-label="経路候補を入れ替える">
+                <span aria-hidden="true">↻</span> 別の3案
+              </button>
+            </div>
           </div>
 
           <div className="route-list" aria-label="経路候補">
@@ -471,7 +470,6 @@ export default function Home() {
                   onClick={() => {
                     setSelectedId(route.id);
                     setConfirmedId(null);
-                    setCompactPanel("steps");
                   }}
                 >
                   <span className="route-topline">
@@ -496,13 +494,9 @@ export default function Home() {
             <i aria-hidden="true" />
           </label>
 
-          <div className="yorimichi-hint">
-            <span className="hint-mark" aria-hidden="true">☕︎</span>
-            <span><strong>よりみちのヒント</strong><small>乗る駅をひとつ変えると、いつもの街が少し新しく見えます。</small></span>
-          </div>
         </aside>
 
-        <section className={`map-panel compact-${compactPanel} ${view === "city" ? "city-view" : ""}`} aria-label="選択中の経路図">
+        <section className={`map-panel ${view === "city" ? "city-view" : ""}`} aria-label="選択中の経路図">
           <div className="map-toolbar">
             <div className="selected-route-label">
               <small>選んだルート</small>
@@ -510,20 +504,6 @@ export default function Home() {
             </div>
             <span className="toolbar-divider" />
             <div className="departure-pill"><b>{departure}</b><span>発 / 平日</span></div>
-            <div className="compact-panel-switch" role="group" aria-label="選択ルートの表示">
-              <button
-                type="button"
-                className={compactPanel === "steps" ? "active" : ""}
-                aria-pressed={compactPanel === "steps"}
-                onClick={() => setCompactPanel("steps")}
-              >行程</button>
-              <button
-                type="button"
-                className={compactPanel === "map" ? "active" : ""}
-                aria-pressed={compactPanel === "map"}
-                onClick={() => setCompactPanel("map")}
-              >地図</button>
-            </div>
             <div className="view-switch" role="group" aria-label="地図表示">
               <button type="button" className={view === "rail" ? "active" : ""} aria-pressed={view === "rail"} onClick={() => setView("rail")}>路線図</button>
               <button type="button" className={view === "city" ? "active" : ""} aria-pressed={view === "city"} onClick={() => setView("city")}>街の道</button>
@@ -532,10 +512,10 @@ export default function Home() {
 
           <div className="map-legend"><span><i />鉄道</span><span><i className="walk" />歩く区間</span></div>
 
-          <div className={`network ${selected.mapClass}`} aria-hidden="true">
-            <span className="ghost g1" /><span className="ghost g2" /><span className="ghost g3" />
-            <span className="ghost g4" /><span className="ghost g5" /><span className="ghost g6" />
-            <svg className="route-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <div className={`network ${selected.mapClass}`} aria-label={`${selected.name}の地図と経路要点`}>
+            <span className="ghost g1" aria-hidden="true" /><span className="ghost g2" aria-hidden="true" /><span className="ghost g3" aria-hidden="true" />
+            <span className="ghost g4" aria-hidden="true" /><span className="ghost g5" aria-hidden="true" /><span className="ghost g6" aria-hidden="true" />
+            <svg className="route-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {[...selectedMapRoute.rail, ...selectedMapRoute.walk].map((path, index) => (
                 <path className="route-path-halo" d={path} key={`halo-${selected.mapClass}-${index}`} />
               ))}
@@ -552,67 +532,58 @@ export default function Home() {
                 className={`station station-${station.position} ${station.kind} ${selectedMapRoute.stations.includes(station.position) ? "route-station" : ""}`}
                 data-label={station.label}
                 style={{ left: `${station.x}%`, top: `${station.y}%` }}
+                aria-hidden="true"
               />
             ))}
-            <span className="walk-note">徒歩 {selected.walk}分 · {selected.distance}</span>
+            <div className="map-callouts">
+              {selected.segments.map((segment, index) => {
+                const from = selected.stops[index];
+                const to = selected.stops[index + 1];
+                const isWalk = segment.kind === "walk";
+                const point = segmentCalloutPositions[selected.id][index];
+                return (
+                  <article
+                    className={`map-callout ${isWalk ? "walk-callout" : "rail-callout"}`}
+                    style={{ left: `${point.x}%`, top: `${point.y}%` }}
+                    key={`map-callout-${selected.id}-${index}`}
+                  >
+                    <span>{isWalk ? "徒歩区間" : "この電車に乗る"}</span>
+                    <strong>
+                      {isWalk
+                        ? segment.label
+                        : `${timeWithOffset(segment.boardTime ?? from.time, offset)} 乗車`}
+                    </strong>
+                    <small>{from.place} → {to.place}</small>
+                    {isWalk && segment.maps && (
+                      <a
+                        href={googleMapsWalkingUrl(segment.maps.origin, segment.maps.destination)}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${from.place}から${to.place}までの徒歩経路をGoogleマップで開く`}
+                      >
+                        Googleマップで開く <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
           </div>
 
-          <section className="route-detail" aria-live="polite">
-            <div className="detail-main">
-              <div className="detail-heading">
-                <span>
-                  <strong>{selected.name}</strong>
-                  <small>{selected.caption}</small>
-                </span>
-                <b>電車は「乗車時刻」、徒歩は「地図」で確認</b>
-              </div>
-              <div className="instruction-list">
-                {selected.segments.map((segment, index) => {
-                  const from = selected.stops[index];
-                  const to = selected.stops[index + 1];
-                  const isWalk = segment.kind === "walk";
-                  return (
-                    <article
-                      className={`instruction-card ${isWalk ? "walk-instruction" : "rail-instruction"}`}
-                      key={`${selected.id}-${index}-${segment.label}`}
-                    >
-                      <div className="instruction-time">
-                        <span>{isWalk ? "歩きはじめ" : "この電車に乗る"}</span>
-                        <strong>{timeWithOffset(isWalk ? from.time : segment.boardTime ?? from.time, offset)}</strong>
-                        <small>{isWalk ? "出発" : "乗車"}</small>
-                      </div>
-                      <div className="instruction-route">
-                        <b>{segment.label}</b>
-                        <span>{from.place} <i>→</i> {to.place}</span>
-                      </div>
-                      {isWalk && segment.maps && (
-                        <a
-                          href={googleMapsWalkingUrl(segment.maps.origin, segment.maps.destination)}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`${from.place}から${to.place}までの徒歩経路をGoogleマップで開く`}
-                        >
-                          Googleマップで徒歩経路を開く <span aria-hidden="true">↗</span>
-                        </a>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
+          <section className="map-decision-bar" aria-live="polite">
+            <div className="decision-route">
+              <strong>{selected.name}</strong>
+              <small>{selected.caption}</small>
             </div>
-            <div className="detail-side">
-              <div className="arrival"><span>到着予定</span><strong>{timeWithOffset(selected.arrival, offset)}<small>（{selected.total}分）</small></strong></div>
-              <button
-                type="button"
-                className={confirmedId === selected.id ? "confirmed" : ""}
-                onClick={() => setConfirmedId(selected.id)}
-              >
-                {confirmedId === selected.id ? "このルートに決めました ✓" : `このルートで${mode === "home" ? "帰る" : "向かう"}`}
-              </button>
-            </div>
+            <div className="arrival"><span>到着予定</span><strong>{timeWithOffset(selected.arrival, offset)}<small>（{selected.total}分）</small></strong></div>
+            <button
+              type="button"
+              className={confirmedId === selected.id ? "confirmed" : ""}
+              onClick={() => setConfirmedId(selected.id)}
+            >
+              {confirmedId === selected.id ? "このルートに決めました ✓" : `このルートで${mode === "home" ? "帰る" : "向かう"}`}
+            </button>
           </section>
-
-          <div className="map-stamp">関東エリア / 体験用データ</div>
         </section>
       </section>
     </main>
