@@ -1051,8 +1051,7 @@ button {
     #f4f0e5;
 }
 
-.ghost,
-.active-line {
+.ghost {
   position: absolute;
   z-index: 1;
   display: block;
@@ -1074,29 +1073,39 @@ button {
 .g5 { left: 2%; top: 59%; width: 46%; transform: rotate(4deg); background: #a7b7ae; }
 .g6 { left: 44%; top: 35%; width: 49%; transform: rotate(27deg); background: #b8a99b; }
 
-.active-path {
+.route-layer {
   position: absolute;
-  inset: 0;
-}
-
-.active-line {
   z-index: 2;
-  height: 7px;
-  background: var(--green);
-  box-shadow: 0 0 0 3px rgba(255,255,255,0.82), 0 4px 8px rgba(57, 107, 73, 0.14);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.line-1 { left: 68%; top: 87%; width: 31%; transform: rotate(-83deg); }
-.line-2 { left: 72%; top: 58%; width: 33%; transform: rotate(-143deg); }
-.line-3 { left: 46%; top: 39%; width: 44%; transform: rotate(-158deg); }
+.route-layer path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 
-.map-b .line-1 { left: 67%; top: 87%; width: 47%; transform: rotate(-165deg); }
-.map-b .line-2 { left: 23%; top: 78%; width: 48%; transform: rotate(-59deg); }
-.map-b .line-3 { left: 45%; top: 38%; width: 43%; transform: rotate(-156deg); }
+.route-path-halo {
+  stroke: rgba(255, 253, 248, 0.9);
+  stroke-width: 14px;
+  filter: drop-shadow(0 4px 5px rgba(57, 107, 73, 0.12));
+}
 
-.map-c .line-1 { left: 68%; top: 87%; width: 33%; transform: rotate(-176deg); }
-.map-c .line-2 { left: 36%; top: 85%; width: 39%; transform: rotate(-68deg); background: var(--coral); }
-.map-c .line-3 { left: 50%; top: 50%; width: 48%; transform: rotate(-151deg); }
+.route-path-rail {
+  stroke: var(--green);
+  stroke-width: 7px;
+}
+
+.route-path-walk {
+  stroke: var(--coral);
+  stroke-width: 5px;
+  stroke-dasharray: 2 3.2;
+}
 
 .station {
   position: absolute;
@@ -1107,6 +1116,8 @@ button {
   border-radius: 50%;
   background: #8e8577;
   box-shadow: 0 0 0 2px #8e8577, 0 4px 8px rgba(68, 57, 42, 0.22);
+  transform: translate(-50%, -50%);
+  transition: background 180ms ease, box-shadow 180ms ease;
 }
 
 .station::after {
@@ -1129,28 +1140,15 @@ button {
   white-space: nowrap;
 }
 
-.station.home,
-.station.major {
+.station.route-station {
   background: var(--green);
   box-shadow: 0 0 0 2px var(--green), 0 4px 8px rgba(57, 107, 73, 0.2);
 }
 
-.station.office {
+.station.office.route-station {
   background: var(--coral);
   box-shadow: 0 0 0 2px var(--coral), 0 4px 8px rgba(212, 91, 60, 0.2);
 }
-
-.station-kichi { left: 9%; top: 13%; }
-.station-nishi { left: 20%; top: 25%; }
-.station-ogikubo { left: 32%; top: 34%; }
-.station-shinjuku { left: 55%; top: 51%; }
-.station-yotsuya { left: 65%; top: 42%; }
-.station-ginza { left: 75%; top: 27%; }
-.station-shimbashi { left: 79%; top: 65%; }
-.station-shibuya { left: 39%; top: 69%; }
-.station-ebisu { left: 49%; top: 77%; }
-.station-nakame { left: 34%; top: 85%; }
-.station-office { left: 68%; top: 87%; }
 
 .station-ginza::after,
 .station-yotsuya::after,

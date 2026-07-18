@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 type TravelMode = "home" | "office";
+type MapRouteKey = "map-a" | "map-b" | "map-c";
 
 type Route = {
   id: string;
@@ -22,7 +23,7 @@ type Route = {
     boardTime?: string;
     maps?: { origin: string; destination: string };
   }[];
-  mapClass: string;
+  mapClass: MapRouteKey;
 };
 
 const HOME = {
@@ -225,18 +226,53 @@ const routesByMode: Record<TravelMode, Route[]> = {
 };
 
 const stations = [
-  ["吉祥寺", "kichi", "home"],
-  ["西荻窪", "nishi", ""],
-  ["荻窪", "ogikubo", ""],
-  ["新宿", "shinjuku", "major"],
-  ["四ツ谷", "yotsuya", ""],
-  ["銀座", "ginza", "major"],
-  ["新橋", "shimbashi", ""],
-  ["渋谷", "shibuya", "major"],
-  ["恵比寿", "ebisu", ""],
-  ["中目黒", "nakame", ""],
-  ["虎ノ門ヒルズ", "office", "office"],
-];
+  { label: "吉祥寺", position: "kichi", kind: "home", x: 9.5, y: 13.5 },
+  { label: "西荻窪", position: "nishi", kind: "", x: 20.5, y: 25.5 },
+  { label: "荻窪", position: "ogikubo", kind: "", x: 32.5, y: 34.5 },
+  { label: "新宿", position: "shinjuku", kind: "major", x: 55.5, y: 51.5 },
+  { label: "四ツ谷", position: "yotsuya", kind: "", x: 65.5, y: 42.5 },
+  { label: "銀座", position: "ginza", kind: "major", x: 75.5, y: 27.5 },
+  { label: "新橋", position: "shimbashi", kind: "", x: 79.5, y: 65.5 },
+  { label: "渋谷", position: "shibuya", kind: "major", x: 39.5, y: 69.5 },
+  { label: "恵比寿", position: "ebisu", kind: "", x: 49.5, y: 77.5 },
+  { label: "中目黒", position: "nakame", kind: "", x: 34.5, y: 85.5 },
+  { label: "虎ノ門ヒルズ", position: "office", kind: "office", x: 68.5, y: 87.5 },
+] as const;
+
+const mapRoutes: Record<
+  MapRouteKey,
+  { rail: string[]; walk: string[]; stations: string[] }
+> = {
+  "map-a": {
+    rail: [
+      "M 75.5 27.5 C 70 36 64 45 55.5 51.5 C 43 43 27 27 9.5 13.5",
+    ],
+    walk: [
+      "M 68.5 87.5 C 68.5 69 70 47 75.5 27.5",
+    ],
+    stations: ["office", "ginza", "shinjuku", "kichi"],
+  },
+  "map-b": {
+    rail: [
+      "M 79.5 65.5 C 72 61 63 55 55.5 51.5 C 45 43 34 32 20.5 25.5",
+    ],
+    walk: [
+      "M 68.5 87.5 C 72 79 76 70 79.5 65.5",
+      "M 20.5 25.5 C 16 21 13 17 9.5 13.5",
+    ],
+    stations: ["office", "shimbashi", "shinjuku", "nishi", "kichi"],
+  },
+  "map-c": {
+    rail: [
+      "M 68.5 87.5 C 55 87.5 44 86.5 34.5 85.5",
+      "M 39.5 69.5 C 43 61 45 52 42 44 C 37 34 24 22 9.5 13.5",
+    ],
+    walk: [
+      "M 34.5 85.5 C 35 80 37 74 39.5 69.5",
+    ],
+    stations: ["office", "nakame", "shibuya", "kichi"],
+  },
+};
 
 function timeWithOffset(time: string, offset: number) {
   const [hours, minutes] = time.split(":").map(Number);
@@ -275,6 +311,7 @@ export default function Home() {
 
   const selected =
     routesByMode[mode].find((route) => route.id === selectedId) ?? routes[0];
+  const selectedMapRoute = mapRoutes[selected.mapClass];
 
   const switchMode = (nextMode: TravelMode) => {
     setMode(nextMode);
@@ -474,13 +511,24 @@ export default function Home() {
           <div className={`network ${selected.mapClass}`} aria-hidden="true">
             <span className="ghost g1" /><span className="ghost g2" /><span className="ghost g3" />
             <span className="ghost g4" /><span className="ghost g5" /><span className="ghost g6" />
-            <div className="active-path">
-              <span className="active-line line-1" />
-              <span className="active-line line-2" />
-              <span className="active-line line-3" />
-            </div>
-            {stations.map(([label, position, kind]) => (
-              <span key={label} className={`station station-${position} ${kind}`} data-label={label} />
+            <svg className="route-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+              {[...selectedMapRoute.rail, ...selectedMapRoute.walk].map((path, index) => (
+                <path className="route-path-halo" d={path} key={`halo-${selected.mapClass}-${index}`} />
+              ))}
+              {selectedMapRoute.rail.map((path, index) => (
+                <path className="route-path-rail" d={path} key={`rail-${selected.mapClass}-${index}`} />
+              ))}
+              {selectedMapRoute.walk.map((path, index) => (
+                <path className="route-path-walk" d={path} pathLength="100" key={`walk-${selected.mapClass}-${index}`} />
+              ))}
+            </svg>
+            {stations.map((station) => (
+              <span
+                key={station.label}
+                className={`station station-${station.position} ${station.kind} ${selectedMapRoute.stations.includes(station.position) ? "route-station" : ""}`}
+                data-label={station.label}
+                style={{ left: `${station.x}%`, top: `${station.y}%` }}
+              />
             ))}
             <span className="walk-note">徒歩 {selected.walk}分 · {selected.distance}</span>
           </div>
