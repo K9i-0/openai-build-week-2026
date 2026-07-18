@@ -34,6 +34,9 @@ test("server-renders the YORIMICHI route selector", async () => {
   assert.match(html, /虎ノ門ヒルズ/);
   assert.match(html, /吉祥寺/);
   assert.match(html, /関東エリア限定/);
+  assert.match(html, /この電車に乗る/);
+  assert.match(html, /Googleマップで徒歩経路を開く/);
+  assert.match(html, /https:\/\/www\.google\.com\/maps\/dir\//);
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
 });
 
@@ -49,6 +52,8 @@ test("keeps the fixed-coordinate demo and route interactions in source", async (
   assert.match(page, /switchMode/);
   assert.match(page, /changeWalkTarget/);
   assert.match(page, /shuffle/);
+  assert.match(page, /travelmode: "walking"/);
+  assert.match(page, /boardTime/);
   assert.match(layout, /lang="ja"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
 });

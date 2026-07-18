@@ -16,7 +16,12 @@ type Route = {
   summary: string;
   caption: string;
   stops: { time: string; place: string }[];
-  segments: { label: string; kind: "walk" | "rail" | "rail-alt" }[];
+  segments: {
+    label: string;
+    kind: "walk" | "rail" | "rail-alt";
+    boardTime?: string;
+    maps?: { origin: string; destination: string };
+  }[];
   mapClass: string;
 };
 
@@ -52,9 +57,13 @@ const routesByMode: Record<TravelMode, Route[]> = {
         { time: "19:07", place: "吉祥寺" },
       ],
       segments: [
-        { label: "徒歩 26分", kind: "walk" },
-        { label: "丸ノ内線 18分", kind: "rail" },
-        { label: "中央線 13分", kind: "rail-alt" },
+        {
+          label: "徒歩 26分",
+          kind: "walk",
+          maps: { origin: OFFICE.coordinates, destination: "銀座駅, 東京都" },
+        },
+        { label: "丸ノ内線 18分", kind: "rail", boardTime: "18:36" },
+        { label: "中央線快速 13分", kind: "rail-alt", boardTime: "18:54" },
       ],
       mapClass: "map-a",
     },
@@ -62,23 +71,33 @@ const routesByMode: Record<TravelMode, Route[]> = {
       id: "b",
       name: "新橋から、西荻窪で降りる",
       shortName: "西荻窪で降りる",
-      total: 63,
+      total: 69,
       walk: 31,
-      distance: "2.4 km",
+      distance: "2.5 km",
       freshness: 94,
-      arrival: "19:13",
+      arrival: "19:19",
       summary: "虎ノ門ヒルズ → 新橋 → 新宿 → 西荻窪 → 自宅",
       caption: "新橋まで歩き、西荻窪から住宅街を一駅ぶん歩きます。",
       stops: [
         { time: "18:10", place: "虎ノ門" },
         { time: "18:27", place: "新橋" },
         { time: "18:48", place: "新宿" },
-        { time: "19:13", place: "西荻窪" },
+        { time: "19:05", place: "西荻窪" },
+        { time: "19:19", place: "自宅" },
       ],
       segments: [
-        { label: "徒歩 17分", kind: "walk" },
-        { label: "山手線 21分", kind: "rail" },
-        { label: "総武線＋徒歩 25分", kind: "rail-alt" },
+        {
+          label: "徒歩 17分",
+          kind: "walk",
+          maps: { origin: OFFICE.coordinates, destination: "新橋駅, 東京都" },
+        },
+        { label: "山手線 19分", kind: "rail", boardTime: "18:29" },
+        { label: "中央・総武線 17分", kind: "rail-alt", boardTime: "18:48" },
+        {
+          label: "徒歩 14分",
+          kind: "walk",
+          maps: { origin: "西荻窪駅, 東京都", destination: HOME.coordinates },
+        },
       ],
       mapClass: "map-b",
     },
@@ -100,9 +119,13 @@ const routesByMode: Record<TravelMode, Route[]> = {
         { time: "19:20", place: "吉祥寺" },
       ],
       segments: [
-        { label: "日比谷線 18分", kind: "rail" },
-        { label: "徒歩 28分", kind: "walk" },
-        { label: "井の頭線 24分", kind: "rail-alt" },
+        { label: "日比谷線 18分", kind: "rail", boardTime: "18:10" },
+        {
+          label: "徒歩 28分",
+          kind: "walk",
+          maps: { origin: "中目黒駅, 東京都", destination: "渋谷駅, 東京都" },
+        },
+        { label: "井の頭線 24分", kind: "rail-alt", boardTime: "18:56" },
       ],
       mapClass: "map-c",
     },
@@ -112,23 +135,33 @@ const routesByMode: Record<TravelMode, Route[]> = {
       id: "d",
       name: "西荻窪から朝の中央線",
       shortName: "西荻窪モーニング",
-      total: 62,
-      walk: 24,
-      distance: "1.8 km",
+      total: 75,
+      walk: 39,
+      distance: "3.0 km",
       freshness: 91,
-      arrival: "09:42",
+      arrival: "09:55",
       summary: "自宅 → 西荻窪 → 代々木 → 新橋 → 虎ノ門",
       caption: "住宅街を西荻窪へ。混みやすい吉祥寺駅をあえて外します。",
       stops: [
         { time: "08:40", place: "自宅" },
         { time: "09:02", place: "西荻窪" },
         { time: "09:24", place: "代々木" },
-        { time: "09:42", place: "虎ノ門" },
+        { time: "09:38", place: "新橋" },
+        { time: "09:55", place: "虎ノ門" },
       ],
       segments: [
-        { label: "徒歩 22分", kind: "walk" },
-        { label: "総武線 22分", kind: "rail-alt" },
-        { label: "山手線＋徒歩 18分", kind: "rail" },
+        {
+          label: "徒歩 22分",
+          kind: "walk",
+          maps: { origin: HOME.coordinates, destination: "西荻窪駅, 東京都" },
+        },
+        { label: "中央・総武線 22分", kind: "rail-alt", boardTime: "09:02" },
+        { label: "山手線 14分", kind: "rail", boardTime: "09:24" },
+        {
+          label: "徒歩 17分",
+          kind: "walk",
+          maps: { origin: "新橋駅, 東京都", destination: OFFICE.coordinates },
+        },
       ],
       mapClass: "map-b",
     },
@@ -150,9 +183,13 @@ const routesByMode: Record<TravelMode, Route[]> = {
         { time: "09:35", place: "虎ノ門" },
       ],
       segments: [
-        { label: "中央線 16分", kind: "rail-alt" },
-        { label: "丸ノ内線 19分", kind: "rail" },
-        { label: "徒歩 20分", kind: "walk" },
+        { label: "中央線快速 16分", kind: "rail-alt", boardTime: "08:40" },
+        { label: "丸ノ内線 19分", kind: "rail", boardTime: "08:56" },
+        {
+          label: "徒歩 20分",
+          kind: "walk",
+          maps: { origin: "銀座駅, 東京都", destination: OFFICE.coordinates },
+        },
       ],
       mapClass: "map-a",
     },
@@ -174,9 +211,13 @@ const routesByMode: Record<TravelMode, Route[]> = {
         { time: "09:48", place: "虎ノ門" },
       ],
       segments: [
-        { label: "井の頭線 24分", kind: "rail-alt" },
-        { label: "徒歩 30分", kind: "walk" },
-        { label: "日比谷線 14分", kind: "rail" },
+        { label: "井の頭線 24分", kind: "rail-alt", boardTime: "08:40" },
+        {
+          label: "徒歩 30分",
+          kind: "walk",
+          maps: { origin: "渋谷駅, 東京都", destination: "中目黒駅, 東京都" },
+        },
+        { label: "日比谷線 14分", kind: "rail", boardTime: "09:34" },
       ],
       mapClass: "map-c",
     },
@@ -201,6 +242,18 @@ function timeWithOffset(time: string, offset: number) {
   const [hours, minutes] = time.split(":").map(Number);
   const total = (hours * 60 + minutes + offset + 1440) % 1440;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function googleMapsWalkingUrl(origin: string, destination: string) {
+  const params = new URLSearchParams({
+    api: "1",
+    origin,
+    destination,
+    travelmode: "walking",
+    utm_source: "yorimichi",
+    utm_campaign: "walking_directions_request",
+  });
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
 export default function Home() {
@@ -362,6 +415,7 @@ export default function Home() {
           <div className="route-list" aria-label="経路候補">
             {routes.map((route, index) => {
               const active = route.id === selected.id;
+              const firstRail = route.segments.find((segment) => segment.kind !== "walk");
               return (
                 <button
                   type="button"
@@ -381,7 +435,7 @@ export default function Home() {
                   <span className="route-summary">{route.summary}</span>
                   <span className="route-metrics">
                     <span>徒歩 <b>{route.walk}分</b></span>
-                    <span>乗換 <b>1回</b></span>
+                    <span className="next-train">次の電車 <b>{timeWithOffset(firstRail?.boardTime ?? route.stops[0].time, offset)} 乗車</b></span>
                     <span className="freshness">新鮮度 {route.freshness}<i><em style={{ width: `${route.freshness}%` }} /></i></span>
                   </span>
                 </button>
@@ -429,24 +483,44 @@ export default function Home() {
           <section className="route-detail" aria-live="polite">
             <div className="detail-main">
               <div className="detail-heading">
-                <strong>{selected.name}</strong>
-                <span>{selected.caption}</span>
+                <span>
+                  <strong>{selected.name}</strong>
+                  <small>{selected.caption}</small>
+                </span>
+                <b>電車は「乗車時刻」、徒歩は「地図」で確認</b>
               </div>
-              <div className="timeline">
-                {selected.stops.map((stop, index) => (
-                  <div className="timeline-part" key={`${selected.id}-${stop.place}`}>
-                    <div className="timeline-stop">
-                      <small>{timeWithOffset(stop.time, offset)}</small>
-                      <strong>{stop.place}</strong>
-                    </div>
-                    {selected.segments[index] && (
-                      <div className={`timeline-segment ${selected.segments[index].kind}`}>
-                        <i />
-                        <small>{selected.segments[index].label}</small>
+              <div className="instruction-list">
+                {selected.segments.map((segment, index) => {
+                  const from = selected.stops[index];
+                  const to = selected.stops[index + 1];
+                  const isWalk = segment.kind === "walk";
+                  return (
+                    <article
+                      className={`instruction-card ${isWalk ? "walk-instruction" : "rail-instruction"}`}
+                      key={`${selected.id}-${index}-${segment.label}`}
+                    >
+                      <div className="instruction-time">
+                        <span>{isWalk ? "歩きはじめ" : "この電車に乗る"}</span>
+                        <strong>{timeWithOffset(isWalk ? from.time : segment.boardTime ?? from.time, offset)}</strong>
+                        <small>{isWalk ? "出発" : "乗車"}</small>
                       </div>
-                    )}
-                  </div>
-                ))}
+                      <div className="instruction-route">
+                        <b>{segment.label}</b>
+                        <span>{from.place} <i>→</i> {to.place}</span>
+                      </div>
+                      {isWalk && segment.maps && (
+                        <a
+                          href={googleMapsWalkingUrl(segment.maps.origin, segment.maps.destination)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`${from.place}から${to.place}までの徒歩経路をGoogleマップで開く`}
+                        >
+                          Googleマップで徒歩経路を開く <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             </div>
             <div className="detail-side">

@@ -221,8 +221,9 @@ h1 { margin: 7px 0 0; font-size: clamp(21px, 1.6vw, 25px); line-height: 1.42; fo
 .route-topline > b { font-size: 16px; font-weight: 650; }
 .route-topline > b small { margin-left: 2px; color: var(--muted); font-size: 8px; font-weight: 400; }
 .route-summary { display: block; margin: 7px 0 7px 31px; color: var(--muted); font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.route-metrics { margin-left: 31px; display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 8px; }
+.route-metrics { margin-left: 31px; display: grid; grid-template-columns: auto auto minmax(82px, 1fr); align-items: center; gap: 9px; color: var(--muted); font-size: 8px; }
 .route-metrics b { color: var(--text); font-weight: 550; }
+.route-metrics .next-train b { color: var(--mint); font-weight: 750; }
 .freshness { margin-left: auto; display: flex; align-items: center; gap: 5px; color: var(--text); }
 .freshness > i { width: 37px; height: 3px; overflow: hidden; border-radius: 99px; background: rgba(237,248,243,.10); }
 .freshness em { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--coral)); }
@@ -287,7 +288,7 @@ h1 { margin: 7px 0 0; font-size: clamp(21px, 1.6vw, 25px); line-height: 1.42; fo
 .map-legend i { width: 18px; height: 3px; border-radius: 4px; background: var(--mint); box-shadow: 0 0 7px rgba(105,246,194,.45); }
 .map-legend i.walk { background: repeating-linear-gradient(90deg, var(--coral) 0 5px, transparent 5px 8px); }
 
-.network { position: absolute; inset: 100px 30px 190px; z-index: 2; transition: opacity 200ms ease; }
+.network { position: absolute; inset: 100px 30px 250px; z-index: 2; transition: opacity 200ms ease; }
 .ghost, .active-line { position: absolute; height: 2px; transform-origin: left center; border-radius: 99px; }
 .ghost { background: rgba(155, 184, 175, .13); }
 .g1 { width: 82%; left: 8%; top: 44%; transform: rotate(2deg); }
@@ -333,7 +334,7 @@ h1 { margin: 7px 0 0; font-size: clamp(21px, 1.6vw, 25px); line-height: 1.42; fo
   left: 18px;
   right: 18px;
   bottom: 18px;
-  min-height: 154px;
+  min-height: 208px;
   padding: 15px 17px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
@@ -344,23 +345,26 @@ h1 { margin: 7px 0 0; font-size: clamp(21px, 1.6vw, 25px); line-height: 1.42; fo
   backdrop-filter: blur(20px);
   box-shadow: 0 20px 45px rgba(0,0,0,.30);
 }
-.detail-heading { display: flex; align-items: baseline; gap: 9px; }
-.detail-heading strong { font-size: 13px; }
-.detail-heading span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 8px; }
-.timeline { display: flex; align-items: flex-start; margin-top: 20px; }
-.timeline-part { display: flex; flex: 1; align-items: flex-start; }
-.timeline-part:last-child { flex: 0; }
-.timeline-stop { min-width: 60px; }
-.timeline-stop small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 8px; }
-.timeline-stop strong { font-size: 10px; white-space: nowrap; }
-.timeline-segment { flex: 1; min-width: 50px; margin: 13px 7px 0; text-align: center; }
-.timeline-segment i { position: relative; display: block; height: 3px; color: var(--mint); border-radius: 3px; background: currentColor; }
-.timeline-segment i::before, .timeline-segment i::after { content: ""; position: absolute; top: -3px; width: 8px; height: 8px; border: 2px solid currentColor; border-radius: 50%; background: #0b1817; }
-.timeline-segment i::before { left: -1px; }
-.timeline-segment i::after { right: -1px; }
-.timeline-segment small { display: block; margin-top: 7px; color: var(--muted); font-size: 7px; white-space: nowrap; }
-.timeline-segment.rail-alt i { color: var(--ice); }
-.timeline-segment.walk i { height: 3px; color: var(--coral); background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px); }
+.detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.detail-heading > span { min-width: 0; display: flex; align-items: baseline; gap: 9px; }
+.detail-heading > span strong { flex: 0 0 auto; font-size: 13px; }
+.detail-heading > span small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 8px; }
+.detail-heading > b { flex: 0 0 auto; padding: 5px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: rgba(237,248,243,.035); font-size: 7px; font-weight: 550; }
+.instruction-list { display: flex; gap: 8px; margin-top: 12px; padding-bottom: 5px; overflow-x: auto; scrollbar-color: rgba(105,246,194,.25) transparent; scrollbar-width: thin; }
+.instruction-card { min-width: 164px; flex: 1 0 164px; padding: 10px; border: 1px solid rgba(105,246,194,.22); border-radius: 12px; background: linear-gradient(145deg, rgba(105,246,194,.09), rgba(9,24,22,.76)); }
+.instruction-card.walk-instruction { min-width: 222px; flex-basis: 222px; border-color: rgba(255,125,114,.30); background: linear-gradient(145deg, rgba(255,125,114,.09), rgba(24,18,18,.76)); }
+.instruction-time { display: flex; align-items: baseline; gap: 5px; }
+.instruction-time > span { color: var(--muted); font-size: 7px; }
+.instruction-time > strong { color: var(--mint); font-size: 21px; line-height: 1; letter-spacing: -.02em; }
+.walk-instruction .instruction-time > strong { color: var(--coral); }
+.instruction-time > small { color: var(--text); font-size: 8px; font-weight: 700; }
+.instruction-route { display: flex; flex-direction: column; margin-top: 8px; }
+.instruction-route > b { font-size: 9px; }
+.instruction-route > span { margin-top: 4px; color: var(--muted); font-size: 7px; white-space: nowrap; }
+.instruction-route i { margin: 0 3px; color: var(--text); font-style: normal; }
+.instruction-card a { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding: 7px 8px; border: 1px solid rgba(255,125,114,.34); border-radius: 8px; color: var(--coral); background: rgba(255,125,114,.08); font-size: 8px; font-weight: 700; text-decoration: none; transition: 180ms ease; }
+.instruction-card a:hover { border-color: rgba(255,125,114,.68); background: rgba(255,125,114,.16); transform: translateY(-1px); }
+.instruction-card a span { font-size: 11px; }
 .detail-side { padding-left: 19px; border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
 .arrival { display: flex; align-items: end; justify-content: space-between; }
 .arrival > span { color: var(--muted); font-size: 8px; }
@@ -384,7 +388,7 @@ button:focus-visible, input:focus-visible, label:has(input:focus-visible) > i { 
   .section-head { margin-top: 10px; }
   .route-card { padding-top: 8px; padding-bottom: 8px; }
   .preference { padding-top: 8px; }
-  .route-detail { min-height: 140px; }
+  .route-detail { min-height: 190px; }
 }
 
 @media (max-width: 1100px) {
@@ -406,7 +410,7 @@ button:focus-visible, input:focus-visible, label:has(input:focus-visible) > i { 
   .control-panel { min-height: auto; border-radius: 18px; }
   .preference { margin-top: 14px; }
   .map-panel { min-height: 670px; border-radius: 18px; }
-  .network { inset: 102px 20px 250px; }
+  .network { inset: 102px 20px 300px; }
   .route-detail { grid-template-columns: 1fr; }
 }
 
@@ -421,21 +425,21 @@ button:focus-visible, input:focus-visible, label:has(input:focus-visible) > i { 
   .condition-grid { grid-template-columns: 1fr; }
   .route-metrics { gap: 7px; }
   .freshness i { width: 28px; }
-  .map-panel { min-height: 620px; }
+  .map-panel { min-height: 720px; }
   .map-toolbar { left: 10px; right: 10px; top: 10px; flex-wrap: wrap; gap: 8px; }
   .toolbar-divider { display: none; }
   .selected-route-label { flex: 1; }
   .departure-pill { order: 3; width: 50%; }
   .view-switch { order: 4; }
   .map-legend { top: 105px; left: 14px; }
-  .network { inset: 132px 10px 300px; transform: scale(.94); }
+  .network { inset: 132px 10px 375px; transform: scale(.94); }
   .station::after { font-size: 7px; }
   .route-detail { left: 10px; right: 10px; bottom: 10px; padding: 14px; }
-  .detail-heading { display: block; }
-  .detail-heading span { display: block; margin-top: 5px; white-space: normal; line-height: 1.5; }
-  .timeline { overflow-x: auto; padding-bottom: 8px; }
-  .timeline-part { min-width: 135px; }
-  .timeline-part:last-child { min-width: 60px; }
+  .detail-heading { align-items: flex-start; }
+  .detail-heading > span { display: block; }
+  .detail-heading > span small { display: block; margin-top: 5px; white-space: normal; line-height: 1.5; }
+  .detail-heading > b { display: none; }
+  .instruction-list { margin-top: 10px; }
   .detail-side { grid-template-columns: 1fr; }
   .arrival { justify-content: flex-start; gap: 20px; }
 }
