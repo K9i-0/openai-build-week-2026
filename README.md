@@ -1,10 +1,26 @@
-# OpenAI Build Week 2026
+# YORIMICHI
 
-This repository is for a project being developed for OpenAI Build Week 2026.
+フレックス勤務の出勤・帰宅時に、最短ではない通勤経路を提案する関東向けWebサービスのプロトタイプです。
 
-OpenAI Build Week 2026に向けて開発するプロジェクトのリポジトリです。プロジェクトの内容は現在検討中です。
+## 体験
 
-## Event links
+- 自宅（吉祥寺・井の頭公園側）と勤務先（虎ノ門ヒルズ）の座標をデモ用に固定
+- 最寄り駅だけでなく、隣駅や別路線の駅まで歩く経路を提案
+- 所要時間、徒歩時間、乗換回数、新鮮度を並べて比較
+- 出勤／帰宅、出発時刻、歩きたい時間を切り替え
+- 最近使った経路を避けて候補をシャッフル
 
-- [OpenAI Build Week](https://openai.com/ja-JP/build-week/)
-- [OpenAI Build Week on Devpost](https://openai.devpost.com/)
+現在は体験を伝えるための関東限定デモデータを使用しています。実運用では経路検索API、運行情報、履歴保存を接続する想定です。
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
+
+Production build:
+
+```bash
+npm run build
+```

@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+async function render() {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
+  const { default: worker } = await import(workerUrl.href);
+
+  return worker.fetch(
+    new Request("http://localhost/", {
+      headers: { accept: "text/html" },
+    }),
+    {
+      ASSETS: {
+        fetch: async () => new Response("Not found", { status: 404 }),
+      },
+    },
+    {
+      waitUntil() {},
+      passThroughOnException() {},
+    },
+  );
+}
+
+test("server-renders the YORIMICHI route selector", async () => {
+  const response = await render();
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+
+  const html = await response.text();
+  assert.match(html, /<title>YORIMICHI/);
+  assert.match(html, /いつもより、少しだけ/);
+  assert.match(html, /虎ノ門ヒルズ/);
+  assert.match(html, /吉祥寺/);
+  assert.match(html, /関東エリア限定/);
+  assert.doesNotMatch(html, /codex-preview|Your site is taking shape|react-loading-skeleton/i);
+});
+
+test("keeps the fixed-coordinate demo and route interactions in source", async () => {
+  const [page, layout, packageJson] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../package.json", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(page, /35\.6986, 139\.5766/);
+  assert.match(page, /35\.6664, 139\.7494/);
+  assert.match(page, /switchMode/);
+  assert.match(page, /changeWalkTarget/);
+  assert.match(page, /shuffle/);
+  assert.match(layout, /lang="ja"/);
+  assert.doesNotMatch(packageJson, /react-loading-skeleton/);
+});
