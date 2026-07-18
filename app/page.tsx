@@ -319,7 +319,7 @@ export default function Home() {
           <span className="brand-mark" aria-hidden="true"><i /></span>
           <span>
             <strong>YORIMICHI</strong>
-            <small>COMMUTE ROUTE SELECTOR</small>
+            <small>通勤ルートセレクター</small>
           </span>
         </div>
 
@@ -349,7 +349,7 @@ export default function Home() {
         <aside className="control-panel" aria-label="経路条件と候補">
           <div className="intro-row">
             <div>
-              <p className="eyebrow">{mode === "home" ? "TONIGHT’S DETOUR" : "THIS MORNING’S DETOUR"}</p>
+              <p className="eyebrow">{mode === "home" ? "今夜のよりみち" : "今朝のよりみち"}</p>
               <h1>いつもより、少しだけ<br />遠回りして{mode === "home" ? "帰る" : "向かう"}。</h1>
             </div>
             <button type="button" className="shuffle-button" onClick={shuffle} aria-label="経路候補を入れ替える">
@@ -359,14 +359,14 @@ export default function Home() {
           <p className="lead">最短ではなく、歩く余白と乗る路線を変えたルートです。</p>
 
           <section className="journey" aria-label="デモ用の固定地点">
-            <div className="preset-label"><span>DEMO PRESET</span><b>座標固定</b></div>
+            <div className="preset-label"><span>出発地・目的地</span><b>体験用プリセット</b></div>
             {[mode === "home" ? OFFICE : HOME, mode === "home" ? HOME : OFFICE].map((place, index) => (
               <div className="place-wrap" key={place.name}>
                 {index === 1 && <span className="place-axis" aria-hidden="true" />}
                 <div className="place-row">
                   <span className={`place-dot ${index === 1 ? "destination" : ""}`} aria-hidden="true" />
                   <span className="place-copy">
-                    <small>{index === 0 ? "START" : "GOAL"}</small>
+                    <small>{index === 0 ? "出発" : "到着"}</small>
                     <strong>{place.name}</strong>
                     <code>{place.coordinates}</code>
                   </span>
@@ -448,12 +448,17 @@ export default function Home() {
             <input type="checkbox" checked={avoidRecent} onChange={(event) => setAvoidRecent(event.target.checked)} />
             <i aria-hidden="true" />
           </label>
+
+          <div className="yorimichi-hint">
+            <span className="hint-mark" aria-hidden="true">☕︎</span>
+            <span><strong>よりみちのヒント</strong><small>乗る駅をひとつ変えると、いつもの街が少し新しく見えます。</small></span>
+          </div>
         </aside>
 
         <section className={`map-panel ${view === "city" ? "city-view" : ""}`} aria-label="選択中の経路図">
           <div className="map-toolbar">
             <div className="selected-route-label">
-              <small>SELECTED ROUTE</small>
+              <small>選んだルート</small>
               <strong>{selected.shortName}</strong>
             </div>
             <span className="toolbar-divider" />
@@ -535,7 +540,7 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="map-stamp">KANTO / DEMO DATA</div>
+          <div className="map-stamp">関東エリア / 体験用データ</div>
         </section>
       </section>
     </main>
