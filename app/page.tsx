@@ -299,6 +299,7 @@ export default function Home() {
   const [selectedId, setSelectedId] = useState("a");
   const [avoidRecent, setAvoidRecent] = useState(true);
   const [view, setView] = useState<"rail" | "city">("rail");
+  const [compactPanel, setCompactPanel] = useState<"steps" | "map">("steps");
   const [rotation, setRotation] = useState(0);
   const [confirmedId, setConfirmedId] = useState<string | null>(null);
 
@@ -319,6 +320,7 @@ export default function Home() {
     setSelectedId(routesByMode[nextMode][0].id);
     setRotation(0);
     setConfirmedId(null);
+    setCompactPanel("steps");
   };
 
   const changeWalkTarget = (target: number) => {
@@ -328,6 +330,7 @@ export default function Home() {
     )[0];
     setSelectedId(closest.id);
     setConfirmedId(null);
+    setCompactPanel("steps");
   };
 
   const shuffle = () => {
@@ -338,6 +341,7 @@ export default function Home() {
     setRotation(nextRotation);
     setSelectedId(nextRoutes[nextRotation].id);
     setConfirmedId(null);
+    setCompactPanel("steps");
   };
 
   const offset = departure === (mode === "home" ? "18:10" : "08:40")
@@ -397,6 +401,11 @@ export default function Home() {
 
           <section className="journey" aria-label="デモ用の固定地点">
             <div className="preset-label"><span>出発地・目的地</span><b>体験用プリセット</b></div>
+            <div className="compact-journey-summary">
+              <span><small>出発</small><strong>{mode === "home" ? OFFICE.shortName : HOME.shortName}</strong></span>
+              <i aria-hidden="true">→</i>
+              <span><small>到着</small><strong>{mode === "home" ? HOME.shortName : OFFICE.shortName}</strong></span>
+            </div>
             {[mode === "home" ? OFFICE : HOME, mode === "home" ? HOME : OFFICE].map((place, index) => (
               <div className="place-wrap" key={place.name}>
                 {index === 1 && <span className="place-axis" aria-hidden="true" />}
@@ -462,6 +471,7 @@ export default function Home() {
                   onClick={() => {
                     setSelectedId(route.id);
                     setConfirmedId(null);
+                    setCompactPanel("steps");
                   }}
                 >
                   <span className="route-topline">
@@ -492,7 +502,7 @@ export default function Home() {
           </div>
         </aside>
 
-        <section className={`map-panel ${view === "city" ? "city-view" : ""}`} aria-label="選択中の経路図">
+        <section className={`map-panel compact-${compactPanel} ${view === "city" ? "city-view" : ""}`} aria-label="選択中の経路図">
           <div className="map-toolbar">
             <div className="selected-route-label">
               <small>選んだルート</small>
@@ -500,6 +510,20 @@ export default function Home() {
             </div>
             <span className="toolbar-divider" />
             <div className="departure-pill"><b>{departure}</b><span>発 / 平日</span></div>
+            <div className="compact-panel-switch" role="group" aria-label="選択ルートの表示">
+              <button
+                type="button"
+                className={compactPanel === "steps" ? "active" : ""}
+                aria-pressed={compactPanel === "steps"}
+                onClick={() => setCompactPanel("steps")}
+              >行程</button>
+              <button
+                type="button"
+                className={compactPanel === "map" ? "active" : ""}
+                aria-pressed={compactPanel === "map"}
+                onClick={() => setCompactPanel("map")}
+              >地図</button>
+            </div>
             <div className="view-switch" role="group" aria-label="地図表示">
               <button type="button" className={view === "rail" ? "active" : ""} aria-pressed={view === "rail"} onClick={() => setView("rail")}>路線図</button>
               <button type="button" className={view === "city" ? "active" : ""} aria-pressed={view === "city"} onClick={() => setView("city")}>街の道</button>

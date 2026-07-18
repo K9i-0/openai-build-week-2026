@@ -268,11 +268,15 @@ button {
   min-height: calc(100vh - 105px);
   margin: 0 auto;
   padding: 22px;
+  container-name: workspace;
+  container-type: inline-size;
 }
 
 .control-panel {
   min-width: 0;
   padding: 18px 5px 4px;
+  container-name: controls;
+  container-type: inline-size;
 }
 
 .intro-row {
@@ -380,6 +384,10 @@ button {
   background: var(--green-soft);
   color: var(--green-deep);
   font-size: 9px;
+}
+
+.compact-journey-summary {
+  display: none;
 }
 
 .place-wrap {
@@ -962,6 +970,10 @@ button {
   color: var(--green-deep);
   font-weight: 800;
   box-shadow: 0 2px 6px rgba(73, 61, 42, 0.1);
+}
+
+.compact-panel-switch {
+  display: none;
 }
 
 .map-legend {
@@ -1745,6 +1757,722 @@ label:has(input:focus-visible) {
 
   .map-stamp {
     display: none;
+  }
+}
+
+/* Responsive decision layout: viewport rules set the shell, container rules
+   let the comparison cards react to the actual working width. */
+@media (max-width: 1180px) {
+  .topbar {
+    min-height: 82px;
+    padding: 0 20px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1120px;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .control-panel {
+    padding: 10px 2px 4px;
+  }
+
+  .intro-row {
+    align-items: center;
+    padding: 0 5px;
+  }
+
+  .eyebrow,
+  .lead {
+    display: none;
+  }
+
+  .intro-row h1 {
+    font-size: 22px;
+    line-height: 1.45;
+  }
+
+  .intro-row h1 br {
+    display: none;
+  }
+
+  .shuffle-button {
+    margin-top: 0;
+  }
+
+  .journey {
+    margin: 12px 0 14px;
+  }
+
+  .section-head {
+    padding: 0 5px 8px;
+  }
+
+  .route-list {
+    gap: 8px;
+  }
+
+  .route-card {
+    min-height: 92px;
+    padding: 11px 12px;
+    gap: 6px;
+  }
+
+  .route-card.active {
+    padding: 10px 11px;
+  }
+
+  .route-card::after,
+  .route-summary,
+  .route-metrics .freshness {
+    display: none;
+  }
+
+  .route-metrics {
+    padding-right: 0;
+  }
+
+  .preference {
+    margin-top: 10px;
+  }
+
+  .yorimichi-hint {
+    display: none;
+  }
+
+  .map-panel {
+    position: relative;
+    top: 0;
+    grid-template-rows: auto auto auto auto;
+    min-height: 0;
+    margin-top: 8px;
+  }
+
+  .map-toolbar {
+    order: 1;
+  }
+
+  .map-legend {
+    order: 2;
+  }
+
+  .route-detail {
+    order: 3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .network {
+    order: 4;
+    min-height: 420px;
+  }
+
+  .instruction-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instruction-card {
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    min-height: 88px;
+  }
+
+  .instruction-card::before {
+    left: 121px;
+    right: auto;
+    top: 12px;
+    bottom: 12px;
+    border-top: 0;
+    border-left: 1px dotted #d7ccbc;
+  }
+
+  .instruction-card > a {
+    grid-column: 2;
+  }
+
+  .detail-side {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 0.8fr);
+    align-items: end;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .map-stamp {
+    display: none;
+  }
+}
+
+@container controls (min-width: 820px) {
+  .journey {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(320px, 1.15fr);
+    gap: 8px;
+  }
+
+  .preset-label {
+    grid-column: 1 / -1;
+    margin-bottom: 1px;
+  }
+
+  .place-wrap + .place-wrap {
+    margin-top: 0;
+  }
+
+  .place-axis {
+    display: none;
+  }
+
+  .condition-grid {
+    grid-column: 3;
+    grid-row: 2;
+    grid-template-columns: 118px minmax(0, 1fr);
+    margin-top: 0;
+  }
+
+  .route-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .route-card {
+    min-height: 116px;
+  }
+
+  .route-topline {
+    grid-template-columns: 33px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .route-topline > i {
+    width: 33px;
+    height: 33px;
+  }
+
+  .route-topline > strong {
+    font-size: 13px;
+  }
+}
+
+@container workspace (min-width: 840px) and (max-width: 1180px) {
+  .map-panel {
+    grid-template-columns: minmax(430px, 1.2fr) minmax(310px, 0.8fr);
+    grid-template-rows: auto auto minmax(420px, 1fr);
+    grid-template-areas:
+      "toolbar toolbar"
+      "detail legend"
+      "detail network";
+  }
+
+  .map-toolbar {
+    grid-area: toolbar;
+  }
+
+  .map-legend {
+    grid-area: legend;
+  }
+
+  .network {
+    grid-area: network;
+    min-height: 480px;
+  }
+
+  .route-detail {
+    grid-area: detail;
+    align-content: start;
+    padding: 18px;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .detail-heading > b {
+    display: none;
+  }
+}
+
+@media (max-width: 839px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .region-badge {
+    display: none;
+  }
+
+  .compact-journey-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid #e2d7c6;
+    border-radius: 11px;
+    background: rgba(255, 253, 248, 0.9);
+  }
+
+  .compact-journey-summary > span {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .compact-journey-summary small {
+    color: var(--faint);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .compact-journey-summary strong {
+    overflow: hidden;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .compact-journey-summary > i {
+    color: var(--coral);
+    font-style: normal;
+  }
+
+  .journey {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(285px, 1fr);
+    gap: 8px;
+  }
+
+  .preset-label {
+    grid-column: 1 / -1;
+    margin-bottom: 1px;
+  }
+
+  .place-wrap {
+    display: none;
+  }
+
+  .condition-grid {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: 108px minmax(0, 1fr);
+    margin-top: 0;
+  }
+
+  .route-card {
+    min-height: 80px;
+  }
+
+  .compact-panel-switch {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #f6f0e6;
+  }
+
+  .compact-panel-switch button {
+    min-width: 48px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .compact-panel-switch button.active {
+    background: var(--panel);
+    color: var(--green-deep);
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(73, 61, 42, 0.1);
+  }
+
+  .map-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    min-height: 0;
+    padding: 12px 14px;
+  }
+
+  .toolbar-divider {
+    display: none;
+  }
+
+  .departure-pill {
+    margin: 0;
+  }
+
+  .departure-pill b {
+    font-size: 24px;
+  }
+
+  .view-switch {
+    display: none;
+  }
+
+  .compact-map .view-switch {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .compact-steps .map-legend,
+  .compact-steps .network {
+    display: none;
+  }
+
+  .compact-steps .route-detail {
+    order: 2;
+  }
+
+  .compact-map .map-legend {
+    order: 2;
+  }
+
+  .compact-map .network {
+    order: 3;
+    min-height: 420px;
+  }
+
+  .compact-map .route-detail {
+    order: 4;
+    padding: 0 14px 14px;
+    border-top: 0;
+    background: rgba(255, 252, 246, 0.97);
+  }
+
+  .compact-map .detail-main {
+    display: none;
+  }
+
+  .route-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 679px) {
+  .app-shell {
+    overflow: visible;
+    padding-bottom: 82px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    min-height: 62px;
+    padding: 0 10px;
+    backdrop-filter: blur(20px);
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-mark {
+    width: 31px;
+    height: 38px;
+    flex-basis: 31px;
+    transform: scale(0.76);
+    transform-origin: left center;
+  }
+
+  .brand strong {
+    font-size: 16px;
+    letter-spacing: 0.14em;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .mode-nav {
+    padding: 3px;
+  }
+
+  .mode-nav button {
+    min-width: 52px;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .mode-nav button::before {
+    display: none;
+  }
+
+  .workspace {
+    padding: 8px;
+  }
+
+  .control-panel {
+    padding: 5px 0 0;
+  }
+
+  .intro-row {
+    padding: 0 3px;
+  }
+
+  .intro-row h1 {
+    font-size: 16px;
+    letter-spacing: 0.02em;
+  }
+
+  .shuffle-button {
+    padding: 8px 9px;
+    font-size: 9px;
+  }
+
+  .shuffle-button span {
+    font-size: 14px;
+  }
+
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 8px 0 12px;
+    padding: 10px;
+  }
+
+  .preset-label,
+  .compact-journey-summary,
+  .condition-grid {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .preset-label b {
+    display: none;
+  }
+
+  .condition-grid {
+    grid-template-columns: 106px minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .time-field,
+  .walk-field {
+    padding: 8px;
+  }
+
+  .time-field > span,
+  .walk-field > span {
+    margin-bottom: 5px;
+  }
+
+  .walk-field button {
+    height: 34px;
+    font-size: 9px;
+  }
+
+  .section-head {
+    padding-bottom: 7px;
+  }
+
+  .section-head > span {
+    display: none;
+  }
+
+  .route-list {
+    gap: 7px;
+  }
+
+  .route-card,
+  .route-card.active {
+    min-height: 0;
+    padding: 9px 10px;
+  }
+
+  .route-topline {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .route-topline > i {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .route-topline > strong {
+    font-size: 12px;
+  }
+
+  .route-topline > b {
+    font-size: 22px;
+  }
+
+  .route-metrics {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .route-metrics > span {
+    padding: 4px 6px;
+  }
+
+  .route-metrics .next-train {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preference {
+    display: none;
+  }
+
+  .map-panel {
+    margin-top: 10px;
+    border-radius: 14px;
+  }
+
+  .map-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px;
+  }
+
+  .selected-route-label strong {
+    font-size: 14px;
+  }
+
+  .departure-pill {
+    display: none;
+  }
+
+  .compact-panel-switch {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .compact-map .view-switch {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .compact-map .network {
+    min-height: 360px;
+  }
+
+  .station::after {
+    padding: 4px 6px;
+    font-size: 7px;
+  }
+
+  .station-nishi,
+  .station-ogikubo,
+  .station-yotsuya,
+  .station-shimbashi,
+  .station-ebisu {
+    display: none;
+  }
+
+  .walk-note {
+    right: 3%;
+    bottom: 11%;
+    font-size: 9px;
+  }
+
+  .route-detail {
+    padding: 13px 10px 15px;
+  }
+
+  .detail-heading {
+    display: grid;
+    margin-bottom: 11px;
+  }
+
+  .detail-heading strong {
+    font-size: 15px;
+  }
+
+  .detail-heading small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detail-heading > b {
+    display: none;
+  }
+
+  .instruction-list {
+    gap: 7px;
+  }
+
+  .instruction-card {
+    grid-template-columns: 88px minmax(0, 1fr);
+    min-height: 78px;
+    padding: 9px;
+    gap: 8px;
+  }
+
+  .instruction-card::before {
+    left: 98px;
+    top: 9px;
+    bottom: 9px;
+  }
+
+  .instruction-time strong {
+    font-size: 24px;
+  }
+
+  .instruction-card > a {
+    grid-column: 2;
+    min-height: 32px;
+  }
+
+  .detail-side {
+    position: fixed;
+    z-index: 40;
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) minmax(170px, 1.2fr);
+    align-items: center;
+    gap: 9px;
+    padding: 8px 9px;
+    border: 1px solid #d9cdb9;
+    border-radius: 16px;
+    background: rgba(255, 252, 246, 0.96);
+    box-shadow: 0 12px 30px rgba(70, 55, 33, 0.2);
+    backdrop-filter: blur(18px);
+  }
+
+  .arrival {
+    gap: 1px;
+  }
+
+  .arrival > span {
+    font-size: 8px;
+  }
+
+  .arrival > strong {
+    font-size: 24px;
+  }
+
+  .arrival small {
+    display: none;
+  }
+
+  .detail-side button {
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: 10px;
+  }
+
+  .detail-side button::after {
+    margin-left: 6px;
+  }
+
+  .compact-map .route-detail {
+    min-height: 0;
+    padding: 0;
   }
 }
 

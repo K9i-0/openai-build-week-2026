@@ -58,6 +58,9 @@ test("keeps the fixed-coordinate demo and route interactions in source", async (
   assert.match(page, /route-path-rail/);
   assert.match(page, /route-path-walk/);
   assert.match(page, /selectedMapRoute\.stations\.includes/);
+  assert.match(page, /compactPanel/);
+  assert.match(page, /compact-panel-switch/);
+  assert.match(page, /compact-journey-summary/);
   assert.match(layout, /lang="ja"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
 });
