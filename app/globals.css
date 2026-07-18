@@ -492,6 +492,40 @@ button {
   margin-top: 13px;
 }
 
+.estimate-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  margin: -10px 5px 16px;
+  padding: 9px 11px;
+  border: 1px solid #cbd7c2;
+  border-radius: 11px;
+  background: rgba(237, 244, 233, 0.78);
+  color: #687461;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.estimate-notice strong {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.estimate-notice.warning {
+  border-color: #e4bd86;
+  background: rgba(251, 240, 212, 0.82);
+  color: #806530;
+}
+
+.estimate-notice.warning strong {
+  background: #bd8733;
+}
+
 .time-field,
 .walk-field {
   min-width: 0;
@@ -696,6 +730,12 @@ button {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 27px;
   font-weight: 500;
+}
+
+.route-topline > b.estimate-total {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .route-topline > b small {
@@ -1230,6 +1270,17 @@ button {
 .station-office::after {
   top: auto;
   bottom: 20px;
+}
+
+.station-home::after {
+  left: 8px;
+  top: -4px;
+  transform: translateY(-100%);
+}
+
+.station-kichi::after {
+  left: 8px;
+  transform: none;
 }
 
 .walk-note {
@@ -2759,6 +2810,11 @@ label:has(input:focus-visible) {
   font-size: 29px;
 }
 
+.map-decision-bar .arrival > strong.arrival-range {
+  font-size: 24px;
+  white-space: nowrap;
+}
+
 .map-decision-bar > button {
   min-height: 50px;
   padding: 0 14px;
@@ -2861,6 +2917,16 @@ label:has(input:focus-visible) {
     display: none;
   }
 
+  .estimate-notice {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    margin: -4px 2px 12px;
+  }
+
+  .estimate-notice strong {
+    width: fit-content;
+  }
+
   .route-shuffle {
     padding: 6px 8px;
   }
@@ -2941,6 +3007,11 @@ label:has(input:focus-visible) {
 
   .map-decision-bar .arrival > strong {
     font-size: 24px;
+  }
+
+  .map-decision-bar .arrival > strong.arrival-range {
+    font-size: 18px;
+    letter-spacing: -0.02em;
   }
 
   .map-decision-bar .arrival small {

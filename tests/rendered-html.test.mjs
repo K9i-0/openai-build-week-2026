@@ -33,7 +33,11 @@ test("server-renders the YORIMICHI route selector", async () => {
   assert.match(html, /いつもより、少しだけ/);
   assert.match(html, /虎ノ門ヒルズ/);
   assert.match(html, /吉祥寺/);
-  assert.match(html, /関東エリア限定/);
+  assert.match(html, /吉祥寺 ⇄ 虎ノ門限定/);
+  assert.match(html, /概算モード/);
+  assert.match(html, /到着の目安/);
+  assert.match(html, /自分用MVP/);
+  assert.match(html, /虎ノ門から渋谷へ、いつもの安心ルート/);
   assert.match(html, /1本目の電車/);
   assert.match(html, /乗換後の電車/);
   assert.match(html, /Googleマップで開く/);
@@ -55,6 +59,11 @@ test("keeps the fixed-coordinate demo and route interactions in source", async (
   assert.match(page, /shuffle/);
   assert.match(page, /travelmode: "walking"/);
   assert.match(page, /boardTime/);
+  assert.match(page, /estimate: \[72, 80\]/);
+  assert.match(page, /HISTORY_KEY/);
+  assert.match(page, /localStorage\.setItem/);
+  assert.match(page, /railMinutes/);
+  assert.match(page, /routeScore/);
   assert.match(page, /className="route-layer"/);
   assert.match(page, /route-path-rail/);
   assert.match(page, /route-path-walk/);
